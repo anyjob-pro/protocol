@@ -36,3 +36,24 @@ protocol/
 ├── idl/                 # Generated Anchor IDL JSON for TypeScript, Rust & Python clients
 ├── scripts/             # Verifiable build & deployment scripts
 └── SPEC.md              # Account layouts, PDA seeds, and error codes
+```
+
+---
+
+## Implemented (MVP)
+
+- **Program** `programs/anyjob-escrow/src/lib.rs` (Anchor 0.31.1):
+  `create_escrow` (PDA vault + SPL transfer, records client/verifier/treasury/amount/fee/
+  deadline/spec_hash/lock), `claim_job`, `release_claim`, `settle_pass` (verifier-signed
+  payout + fee split, closes vault & escrow), `refund_expired` (permissionless after deadline).
+  Program ID (devnet): `5hjYiHEBUG5hA9Kc9uuLsNEow9kLrHEKtdCedXAYVvYq`.
+- **IDL** `idl/anyjob_escrow.json` (discriminators = `sha256("global:<ix>")[:8]`) and a
+  dependency-light **TypeScript client** (`client.ts`: PDA derivation, `create_escrow`
+  instruction builder, solana-cli keypair loading).
+- **Tests:** `tests/anyjob-escrow.ts` (Anchor localnet: create/lock → claim → settle with
+  fee split → deadline refund) via `anchor test`, plus validator-free consistency tests
+  `npm run test:client` (IDL ↔ `declare_id` ↔ Anchor.toml, discriminators, PDA seeds).
+- **Devnet scripts:** `scripts/create-devnet-mints.mjs` creates the free demo USDC/USDT
+  SPL mints used by the API (Devnet has no official USDC mint and its RPC faucet is closed;
+  fund the deployer at https://faucet.solana.com first), `scripts/deploy-devnet.sh` builds
+  and deploys the program. Full layouts/seeds/errors: see [SPEC.md](./SPEC.md).

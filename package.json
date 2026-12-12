@@ -1,0 +1,23 @@
+{
+  "name": "@anyjob-pro/protocol",
+  "version": "0.1.0",
+  "description": "AnyJob Solana Anchor escrow program (anyjob-escrow), IDL and TypeScript client",
+  "license": "MIT",
+  "scripts": {
+    "build": "anchor build",
+    "test": "anchor test",
+    "test:client": "node --test tests/client.test.mjs",
+    "deploy:devnet": "bash scripts/deploy-devnet.sh",
+    "idl": "cp target/idl/anyjob_escrow.json idl/anyjob_escrow.json"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "^0.31.1",
+    "@solana/spl-token": "^0.4.8",
+    "@solana/web3.js": "^1.98.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.4.0"
+  }
+}

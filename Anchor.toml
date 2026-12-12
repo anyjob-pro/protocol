@@ -1,0 +1,15 @@
+[toolchain]
+anchor_version = "0.31.1"
+
+[programs.devnet]
+anyjob-escrow = "5hjYiHEBUG5hA9Kc9uuLsNEow9kLrHEKtdCedXAYVvYq"
+
+[programs.localnet]
+anyjob-escrow = "5hjYiHEBUG5hA9Kc9uuLsNEow9kLrHEKtdCedXAYVvYq"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "node ./tests/anyjob-escrow.ts"

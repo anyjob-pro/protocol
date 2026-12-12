@@ -1,0 +1,20 @@
+[package]
+name = "anyjob-escrow"
+version = "0.1.0"
+description = "AnyJob trustless escrow: isolated per-job PDA vaults for SPL stablecoins on Solana"
+license = "MIT"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+name = "anyjob_escrow"
+
+[features]
+no-entrypoint = []
+no-idl = []
+cpi = ["no-entrypoint"]
+default = []
+
+[dependencies]
+anchor-lang = "0.31.1"
+anchor-spl = "0.31.1"
