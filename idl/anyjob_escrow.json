@@ -73,6 +73,7 @@
           { "kind": "account", "type": { "array": ["u8", 32] }, "path": "escrow.job_id" }
         ] } },
         { "name": "vault", "writable": true, "signer": false },
+        { "name": "token_mint", "writable": false, "signer": false },
         { "name": "verifier", "writable": true, "signer": true },
         { "name": "contractor", "writable": true, "signer": false },
         { "name": "contractor_token_account", "writable": true, "signer": false },
@@ -95,6 +96,7 @@
           { "kind": "account", "type": { "array": ["u8", 32] }, "path": "escrow.job_id" }
         ] } },
         { "name": "vault", "writable": true, "signer": false },
+        { "name": "token_mint", "writable": false, "signer": false },
         { "name": "client", "writable": true, "signer": false },
         { "name": "client_token_account", "writable": true, "signer": false },
         { "name": "caller", "writable": true, "signer": true },

@@ -82,6 +82,7 @@ describe("anyjob-escrow", () => {
       .accounts({
         escrow: escrowPda,
         vault: vaultPda,
+        tokenMint: mint,
         verifier: verifier.publicKey,
         contractor: contractor.publicKey,
         contractorTokenAccount: contractorAta,
@@ -125,7 +126,7 @@ describe("anyjob-escrow", () => {
     await program.methods
       .refundExpired()
       .accounts({
-        escrow: escrow2, vault: vault2, client: wallet.publicKey,
+        escrow: escrow2, vault: vault2, tokenMint: mint, client: wallet.publicKey,
         clientTokenAccount: clientAta, caller: wallet.publicKey,
         tokenProgram: TOKEN_PROGRAM_ID,
         associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID, systemProgram: SystemProgram.programId,

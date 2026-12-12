@@ -367,6 +367,9 @@ pub struct SettlePass<'info> {
     #[account(mut)]
     pub vault: Account<'info, token::TokenAccount>,
 
+    #[account(constraint = token_mint.key() == escrow.token_mint @ EscrowError::InvalidMint)]
+    pub token_mint: Account<'info, token::Mint>,
+
     /// The verifier signer service (API worker key). Only it may settle.
     #[account(mut)]
     pub verifier: Signer<'info>,
@@ -378,7 +381,7 @@ pub struct SettlePass<'info> {
     #[account(
         init_if_needed,
         payer = verifier,
-        associated_token::mint = escrow.token_mint,
+        associated_token::mint = token_mint,
         associated_token::authority = contractor
     )]
     pub contractor_token_account: Account<'info, token::TokenAccount>,
@@ -390,7 +393,7 @@ pub struct SettlePass<'info> {
     #[account(
         init_if_needed,
         payer = verifier,
-        associated_token::mint = escrow.token_mint,
+        associated_token::mint = token_mint,
         associated_token::authority = treasury
     )]
     pub treasury_token_account: Account<'info, token::TokenAccount>,
@@ -419,6 +422,9 @@ pub struct RefundExpired<'info> {
     #[account(mut)]
     pub vault: Account<'info, token::TokenAccount>,
 
+    #[account(constraint = token_mint.key() == escrow.token_mint @ EscrowError::InvalidMint)]
+    pub token_mint: Account<'info, token::Mint>,
+
     /// CHECK: pinned to `escrow.client`; receives the refund + rent.
     #[account(mut)]
     pub client: UncheckedAccount<'info>,
@@ -426,7 +432,7 @@ pub struct RefundExpired<'info> {
     #[account(
         init_if_needed,
         payer = caller,
-        associated_token::mint = escrow.token_mint,
+        associated_token::mint = token_mint,
         associated_token::authority = client
     )]
     pub client_token_account: Account<'info, token::TokenAccount>,
