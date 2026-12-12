@@ -17,7 +17,7 @@ test("IDL program id matches Anchor.toml declare_id", () => {
   const lib = readFileSync(join(root, "programs/anyjob-escrow/src/lib.rs"), "utf8");
   const m = lib.match(/declare_id!\("([^"]+)"\)/);
   assert.ok(m, "declare_id found");
-  assert.equal(idl.metadata.address, m[1]);
+  assert.equal(idl.address ?? idl.metadata?.address, m[1]);
   const toml = readFileSync(join(root, "Anchor.toml"), "utf8");
   assert.ok(toml.includes(m[1]));
 });
@@ -41,7 +41,7 @@ test("required instructions exist with required args", () => {
 });
 
 test("PDA seeds match SPEC (escrow, vault)", () => {
-  const programId = new PublicKey(idl.metadata.address);
+  const programId = new PublicKey(idl.address ?? idl.metadata.address);
   const client = PublicKey.unique();
   const jobId = createHash("sha256").update("test-job").digest();
   const [escrow] = PublicKey.findProgramAddressSync(

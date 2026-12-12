@@ -1,108 +1,702 @@
 {
-  "version": "0.1.0",
-  "name": "anyjob_escrow",
+  "address": "5hjYiHEBUG5hA9Kc9uuLsNEow9kLrHEKtdCedXAYVvYq",
   "metadata": {
-    "address": "5hjYiHEBUG5hA9Kc9uuLsNEow9kLrHEKtdCedXAYVvYq",
-    "name": "anyjob_escrow"
+    "name": "anyjob_escrow",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "AnyJob trustless escrow: isolated per-job PDA vaults for SPL stablecoins on Solana"
   },
   "instructions": [
     {
-      "name": "create_escrow",
-      "discriminator": [253, 215, 165, 116, 36, 108, 68, 80],
+      "name": "claim_job",
+      "docs": [
+        "Exclusively claim the job for `lock_duration` seconds (the 1-active-lock",
+        "rule is enforced by the API/coordinator layer; on-chain this records the",
+        "single active contractor and lock window). A claim may be re-taken once",
+        "the previous lock has expired."
+      ],
+      "discriminator": [
+        9,
+        160,
+        5,
+        231,
+        116,
+        123,
+        198,
+        14
+      ],
       "accounts": [
-        { "name": "escrow", "writable": true, "signer": false, "pda": { "seeds": [
-          { "kind": "const", "type": "string", "value": "escrow" },
-          { "kind": "account", "type": "pubkey", "path": "client" },
-          { "kind": "arg", "type": { "array": ["u8", 32] }, "path": "job_id" }
-        ] } },
-        { "name": "vault", "writable": true, "signer": false, "pda": { "seeds": [
-          { "kind": "const", "type": "string", "value": "vault" },
-          { "kind": "account", "type": "pubkey", "path": "escrow" }
-        ] } },
-        { "name": "client", "writable": true, "signer": true },
-        { "name": "verifier", "writable": false, "signer": false },
-        { "name": "treasury", "writable": false, "signer": false },
-        { "name": "token_mint", "writable": false, "signer": false },
-        { "name": "client_token_account", "writable": true, "signer": false },
-        { "name": "token_program", "writable": false, "signer": false },
-        { "name": "associated_token_program", "writable": false, "signer": false },
-        { "name": "system_program", "writable": false, "signer": false }
+        {
+          "name": "escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  115,
+                  99,
+                  114,
+                  111,
+                  119
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "escrow.client",
+                "account": "Escrow"
+              },
+              {
+                "kind": "account",
+                "path": "escrow.job_id",
+                "account": "Escrow"
+              }
+            ]
+          }
+        },
+        {
+          "name": "contractor",
+          "writable": true,
+          "signer": true
+        }
       ],
       "args": [
-        { "name": "job_id", "type": { "array": ["u8", 32] } },
-        { "name": "amount", "type": "u64" },
-        { "name": "deadline", "type": "i64" },
-        { "name": "spec_hash", "type": { "array": ["u8", 32] } },
-        { "name": "fee_bps", "type": "u16" },
-        { "name": "lock_duration", "type": "i64" }
+        {
+          "name": "lock_duration",
+          "type": "i64"
+        }
       ]
     },
     {
-      "name": "claim_job",
-      "discriminator": [9, 160, 5, 231, 116, 123, 198, 14],
-      "accounts": [
-        { "name": "escrow", "writable": true, "signer": false, "pda": { "seeds": [
-          { "kind": "const", "type": "string", "value": "escrow" },
-          { "kind": "account", "type": "pubkey", "path": "escrow.client" },
-          { "kind": "account", "type": { "array": ["u8", 32] }, "path": "escrow.job_id" }
-        ] } },
-        { "name": "contractor", "writable": true, "signer": true }
+      "name": "create_escrow",
+      "docs": [
+        "Lock `amount` of SPL stablecoin from the client into a fresh per-job",
+        "PDA vault. Records client, verifier, treasury, amount, fee, deadline,",
+        "lock window and the verification `spec_hash`."
       ],
-      "args": [{ "name": "lock_duration", "type": "i64" }]
+      "discriminator": [
+        253,
+        215,
+        165,
+        116,
+        36,
+        108,
+        68,
+        80
+      ],
+      "accounts": [
+        {
+          "name": "escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  115,
+                  99,
+                  114,
+                  111,
+                  119
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "client"
+              },
+              {
+                "kind": "arg",
+                "path": "job_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "escrow"
+              }
+            ]
+          }
+        },
+        {
+          "name": "client",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "verifier",
+          "docs": [
+            "enforced by address checks in `settle_pass` signer constraints."
+          ]
+        },
+        {
+          "name": "treasury"
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "client_token_account",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "job_id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "deadline",
+          "type": "i64"
+        },
+        {
+          "name": "spec_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "fee_bps",
+          "type": "u16"
+        },
+        {
+          "name": "lock_duration",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "refund_expired",
+      "docs": [
+        "Permissionless deadline refund: after `deadline`, anyone may return",
+        "100% of the locked amount to the client and close vault + escrow."
+      ],
+      "discriminator": [
+        118,
+        153,
+        164,
+        244,
+        40,
+        128,
+        242,
+        250
+      ],
+      "accounts": [
+        {
+          "name": "escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  115,
+                  99,
+                  114,
+                  111,
+                  119
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "escrow.client",
+                "account": "Escrow"
+              },
+              {
+                "kind": "account",
+                "path": "escrow.job_id",
+                "account": "Escrow"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "client",
+          "writable": true
+        },
+        {
+          "name": "client_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "client"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "caller",
+          "docs": [
+            "Anyone may crank the refund after the deadline."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
     },
     {
       "name": "release_claim",
-      "discriminator": [109, 194, 80, 47, 30, 93, 16, 253],
+      "docs": [
+        "Contractor voluntarily returns the job before the lock expires so",
+        "another contractor can claim it."
+      ],
+      "discriminator": [
+        109,
+        194,
+        80,
+        47,
+        30,
+        93,
+        16,
+        253
+      ],
       "accounts": [
-        { "name": "escrow", "writable": true, "signer": false, "pda": { "seeds": [
-          { "kind": "const", "type": "string", "value": "escrow" },
-          { "kind": "account", "type": "pubkey", "path": "escrow.client" },
-          { "kind": "account", "type": { "array": ["u8", 32] }, "path": "escrow.job_id" }
-        ] } },
-        { "name": "contractor", "writable": false, "signer": true }
+        {
+          "name": "escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  115,
+                  99,
+                  114,
+                  111,
+                  119
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "escrow.client",
+                "account": "Escrow"
+              },
+              {
+                "kind": "account",
+                "path": "escrow.job_id",
+                "account": "Escrow"
+              }
+            ]
+          }
+        },
+        {
+          "name": "contractor",
+          "signer": true
+        }
       ],
       "args": []
     },
     {
       "name": "settle_pass",
-      "discriminator": [58, 100, 54, 212, 232, 245, 153, 179],
-      "accounts": [
-        { "name": "escrow", "writable": true, "signer": false, "pda": { "seeds": [
-          { "kind": "const", "type": "string", "value": "escrow" },
-          { "kind": "account", "type": "pubkey", "path": "escrow.client" },
-          { "kind": "account", "type": { "array": ["u8", 32] }, "path": "escrow.job_id" }
-        ] } },
-        { "name": "vault", "writable": true, "signer": false },
-        { "name": "token_mint", "writable": false, "signer": false },
-        { "name": "verifier", "writable": true, "signer": true },
-        { "name": "contractor", "writable": true, "signer": false },
-        { "name": "contractor_token_account", "writable": true, "signer": false },
-        { "name": "treasury", "writable": true, "signer": false },
-        { "name": "treasury_token_account", "writable": true, "signer": false },
-        { "name": "client", "writable": true, "signer": false },
-        { "name": "token_program", "writable": false, "signer": false },
-        { "name": "associated_token_program", "writable": false, "signer": false },
-        { "name": "system_program", "writable": false, "signer": false }
+      "docs": [
+        "Verifier-signed settlement: pays `(amount - fee)` to the contractor,",
+        "`fee` to the treasury, closes the vault and the escrow PDA."
       ],
-      "args": []
-    },
-    {
-      "name": "refund_expired",
-      "discriminator": [118, 153, 164, 244, 40, 128, 242, 250],
+      "discriminator": [
+        58,
+        100,
+        54,
+        212,
+        232,
+        245,
+        153,
+        179
+      ],
       "accounts": [
-        { "name": "escrow", "writable": true, "signer": false, "pda": { "seeds": [
-          { "kind": "const", "type": "string", "value": "escrow" },
-          { "kind": "account", "type": "pubkey", "path": "escrow.client" },
-          { "kind": "account", "type": { "array": ["u8", 32] }, "path": "escrow.job_id" }
-        ] } },
-        { "name": "vault", "writable": true, "signer": false },
-        { "name": "token_mint", "writable": false, "signer": false },
-        { "name": "client", "writable": true, "signer": false },
-        { "name": "client_token_account", "writable": true, "signer": false },
-        { "name": "caller", "writable": true, "signer": true },
-        { "name": "token_program", "writable": false, "signer": false },
-        { "name": "associated_token_program", "writable": false, "signer": false },
-        { "name": "system_program", "writable": false, "signer": false }
+        {
+          "name": "escrow",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  101,
+                  115,
+                  99,
+                  114,
+                  111,
+                  119
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "escrow.client",
+                "account": "Escrow"
+              },
+              {
+                "kind": "account",
+                "path": "escrow.job_id",
+                "account": "Escrow"
+              }
+            ]
+          }
+        },
+        {
+          "name": "vault",
+          "writable": true
+        },
+        {
+          "name": "token_mint"
+        },
+        {
+          "name": "verifier",
+          "docs": [
+            "The verifier signer service (API worker key). Only it may settle."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "contractor",
+          "writable": true
+        },
+        {
+          "name": "contractor_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "contractor"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "treasury",
+          "writable": true
+        },
+        {
+          "name": "treasury_token_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "account",
+                "path": "treasury"
+              },
+              {
+                "kind": "const",
+                "value": [
+                  6,
+                  221,
+                  246,
+                  225,
+                  215,
+                  101,
+                  161,
+                  147,
+                  217,
+                  203,
+                  225,
+                  70,
+                  206,
+                  235,
+                  121,
+                  172,
+                  28,
+                  180,
+                  133,
+                  237,
+                  95,
+                  91,
+                  55,
+                  145,
+                  58,
+                  140,
+                  245,
+                  133,
+                  126,
+                  255,
+                  0,
+                  169
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "token_mint"
+              }
+            ],
+            "program": {
+              "kind": "const",
+              "value": [
+                140,
+                151,
+                37,
+                143,
+                78,
+                36,
+                137,
+                241,
+                187,
+                61,
+                16,
+                41,
+                20,
+                142,
+                13,
+                131,
+                11,
+                90,
+                19,
+                153,
+                218,
+                255,
+                16,
+                132,
+                4,
+                142,
+                123,
+                216,
+                219,
+                233,
+                248,
+                89
+              ]
+            }
+          }
+        },
+        {
+          "name": "client",
+          "docs": [
+            "from the closed escrow and vault accounts."
+          ],
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "associated_token_program",
+          "address": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
       ],
       "args": []
     }
@@ -110,64 +704,377 @@
   "accounts": [
     {
       "name": "Escrow",
-      "discriminator": [31, 213, 123, 187, 186, 22, 218, 155],
-      "type": {
-        "kind": "struct",
-        "fields": [
-          { "name": "client", "type": "pubkey" },
-          { "name": "verifier", "type": "pubkey" },
-          { "name": "treasury", "type": "pubkey" },
-          { "name": "contractor", "type": "pubkey" },
-          { "name": "token_mint", "type": "pubkey" },
-          { "name": "job_id", "type": { "array": ["u8", 32] } },
-          { "name": "spec_hash", "type": { "array": ["u8", 32] } },
-          { "name": "amount", "type": "u64" },
-          { "name": "deadline", "type": "i64" },
-          { "name": "claimed_at", "type": "i64" },
-          { "name": "lock_expires_at", "type": "i64" },
-          { "name": "lock_duration", "type": "i64" },
-          { "name": "created_at", "type": "i64" },
-          { "name": "fee_bps", "type": "u16" },
-          { "name": "bump", "type": "u8" },
-          { "name": "vault_bump", "type": "u8" },
-          { "name": "settled", "type": "bool" }
-        ]
-      }
+      "discriminator": [
+        31,
+        213,
+        123,
+        187,
+        186,
+        22,
+        218,
+        155
+      ]
     }
   ],
   "events": [
-    { "name": "EscrowCreated", "discriminator": [70, 127, 105, 102, 92, 97, 7, 173], "fields": [
-      { "name": "escrow", "type": "pubkey" }, { "name": "client", "type": "pubkey" },
-      { "name": "verifier", "type": "pubkey" }, { "name": "job_id", "type": { "array": ["u8", 32] } },
-      { "name": "amount", "type": "u64" }, { "name": "deadline", "type": "i64" },
-      { "name": "spec_hash", "type": { "array": ["u8", 32] } } ] },
-    { "name": "JobClaimed", "discriminator": [176, 110, 104, 38, 27, 220, 61, 191], "fields": [
-      { "name": "escrow", "type": "pubkey" }, { "name": "contractor", "type": "pubkey" },
-      { "name": "lock_expires_at", "type": "i64" } ] },
-    { "name": "ClaimReleased", "discriminator": [245, 109, 113, 221, 103, 69, 45, 93], "fields": [
-      { "name": "escrow", "type": "pubkey" }, { "name": "contractor", "type": "pubkey" } ] },
-    { "name": "EscrowSettled", "discriminator": [97, 27, 150, 55, 203, 179, 173, 23], "fields": [
-      { "name": "escrow", "type": "pubkey" }, { "name": "contractor", "type": "pubkey" },
-      { "name": "payout", "type": "u64" }, { "name": "fee", "type": "u64" } ] },
-    { "name": "EscrowRefunded", "discriminator": [132, 209, 49, 109, 135, 138, 28, 81], "fields": [
-      { "name": "escrow", "type": "pubkey" }, { "name": "client", "type": "pubkey" },
-      { "name": "amount", "type": "u64" } ] }
+    {
+      "name": "ClaimReleased",
+      "discriminator": [
+        245,
+        109,
+        113,
+        221,
+        103,
+        69,
+        45,
+        93
+      ]
+    },
+    {
+      "name": "EscrowCreated",
+      "discriminator": [
+        70,
+        127,
+        105,
+        102,
+        92,
+        97,
+        7,
+        173
+      ]
+    },
+    {
+      "name": "EscrowRefunded",
+      "discriminator": [
+        132,
+        209,
+        49,
+        109,
+        135,
+        138,
+        28,
+        81
+      ]
+    },
+    {
+      "name": "EscrowSettled",
+      "discriminator": [
+        97,
+        27,
+        150,
+        55,
+        203,
+        179,
+        173,
+        23
+      ]
+    },
+    {
+      "name": "JobClaimed",
+      "discriminator": [
+        176,
+        110,
+        104,
+        38,
+        27,
+        220,
+        61,
+        191
+      ]
+    }
   ],
   "errors": [
-    { "code": 6000, "name": "InvalidAmount", "msg": "Amount must be greater than zero" },
-    { "code": 6001, "name": "FeeTooHigh", "msg": "Fee exceeds maximum of 1000 bps (10%)" },
-    { "code": 6002, "name": "DeadlinePassed", "msg": "Deadline has passed" },
-    { "code": 6003, "name": "InvalidLockDuration", "msg": "Invalid lock duration" },
-    { "code": 6004, "name": "InvalidMint", "msg": "Invalid token mint" },
-    { "code": 6005, "name": "JobAlreadyClaimed", "msg": "Job is already claimed" },
-    { "code": 6006, "name": "NotClaimant", "msg": "Signer is not the active contractor" },
-    { "code": 6007, "name": "NoContractor", "msg": "No contractor has claimed this job" },
-    { "code": 6008, "name": "LockExpired", "msg": "Claim lock has expired" },
-    { "code": 6009, "name": "NotExpired", "msg": "Escrow is not refundable yet (deadline not reached)" },
-    { "code": 6010, "name": "AlreadySettled", "msg": "Escrow has already been settled" },
-    { "code": 6011, "name": "UnauthorizedVerifier", "msg": "Signer is not the designated verifier" },
-    { "code": 6012, "name": "UnauthorizedTreasury", "msg": "Treasury does not match escrow record" },
-    { "code": 6013, "name": "UnauthorizedClient", "msg": "Client does not match escrow record" },
-    { "code": 6014, "name": "Overflow", "msg": "Arithmetic overflow" }
+    {
+      "code": 6000,
+      "name": "InvalidAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6001,
+      "name": "FeeTooHigh",
+      "msg": "Fee exceeds maximum of 1000 bps (10%)"
+    },
+    {
+      "code": 6002,
+      "name": "DeadlinePassed",
+      "msg": "Deadline has passed"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidLockDuration",
+      "msg": "Invalid lock duration"
+    },
+    {
+      "code": 6004,
+      "name": "InvalidMint",
+      "msg": "Invalid token mint"
+    },
+    {
+      "code": 6005,
+      "name": "JobAlreadyClaimed",
+      "msg": "Job is already claimed"
+    },
+    {
+      "code": 6006,
+      "name": "NotClaimant",
+      "msg": "Signer is not the active contractor"
+    },
+    {
+      "code": 6007,
+      "name": "NoContractor",
+      "msg": "No contractor has claimed this job"
+    },
+    {
+      "code": 6008,
+      "name": "LockExpired",
+      "msg": "Claim lock has expired"
+    },
+    {
+      "code": 6009,
+      "name": "NotExpired",
+      "msg": "Escrow is not refundable yet (deadline not reached)"
+    },
+    {
+      "code": 6010,
+      "name": "AlreadySettled",
+      "msg": "Escrow has already been settled"
+    },
+    {
+      "code": 6011,
+      "name": "UnauthorizedVerifier",
+      "msg": "Signer is not the designated verifier"
+    },
+    {
+      "code": 6012,
+      "name": "UnauthorizedTreasury",
+      "msg": "Treasury does not match escrow record"
+    },
+    {
+      "code": 6013,
+      "name": "UnauthorizedClient",
+      "msg": "Client does not match escrow record"
+    },
+    {
+      "code": 6014,
+      "name": "Overflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "ClaimReleased",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "escrow",
+            "type": "pubkey"
+          },
+          {
+            "name": "contractor",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Escrow",
+      "docs": [
+        "Per-job escrow state. Ordered to avoid padding waste reads on-chain."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "client",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "treasury",
+            "type": "pubkey"
+          },
+          {
+            "name": "contractor",
+            "type": "pubkey"
+          },
+          {
+            "name": "token_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "job_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "spec_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "deadline",
+            "type": "i64"
+          },
+          {
+            "name": "claimed_at",
+            "type": "i64"
+          },
+          {
+            "name": "lock_expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "lock_duration",
+            "type": "i64"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "fee_bps",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          },
+          {
+            "name": "settled",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EscrowCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "escrow",
+            "type": "pubkey"
+          },
+          {
+            "name": "client",
+            "type": "pubkey"
+          },
+          {
+            "name": "verifier",
+            "type": "pubkey"
+          },
+          {
+            "name": "job_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "deadline",
+            "type": "i64"
+          },
+          {
+            "name": "spec_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "EscrowRefunded",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "escrow",
+            "type": "pubkey"
+          },
+          {
+            "name": "client",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EscrowSettled",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "escrow",
+            "type": "pubkey"
+          },
+          {
+            "name": "contractor",
+            "type": "pubkey"
+          },
+          {
+            "name": "payout",
+            "type": "u64"
+          },
+          {
+            "name": "fee",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "JobClaimed",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "escrow",
+            "type": "pubkey"
+          },
+          {
+            "name": "contractor",
+            "type": "pubkey"
+          },
+          {
+            "name": "lock_expires_at",
+            "type": "i64"
+          }
+        ]
+      }
+    }
   ]
 }

@@ -24,8 +24,8 @@ describe("anyjob-escrow", () => {
   let treasuryAta: PublicKey;
   const verifier = Keypair.generate();
   const contractor = Keypair.generate();
-  const jobId = anchor.utils.bytes(new Uint8Array(32).fill(7));
-  const specHash = anchor.utils.bytes(new Uint8Array(32).fill(9));
+  const jobId = new Uint8Array(32).fill(7);
+  const specHash = new Uint8Array(32).fill(9);
   const AMOUNT = new anchor.BN(5_000_000); // 5.0 tokens, 6 decimals
 
   const escrowPda = PublicKey.findProgramAddressSync(
@@ -103,7 +103,7 @@ describe("anyjob-escrow", () => {
   });
 
   it("refunds 100% after the deadline (permissionless)", async () => {
-    const jobId2 = anchor.utils.bytes(new Uint8Array(32).fill(11));
+    const jobId2 = new Uint8Array(32).fill(11);
     const escrow2 = PublicKey.findProgramAddressSync(
       [Buffer.from("escrow"), wallet.publicKey.toBuffer(), Buffer.from(jobId2)],
       program.programId
